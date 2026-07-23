@@ -70,13 +70,7 @@ DEFINE_int32(upstream_port, 8081, "Upstream server port");
 class ByteToStringDecoder : public ByteToMessageDecoder<std::string> {
  public:
   bool decode(Context*, IOBufQueue& buf, std::string& result, size_t&)
-      override {
-    if (buf.chainLength() > 0) {
-      result = buf.move()->to<std::string>();
-      return true;
-    }
-    return false;
-  }
+      override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -87,9 +81,7 @@ class ByteToStringDecoder : public ByteToMessageDecoder<std::string> {
  */
 class StringToByteEncoder : public MessageToByteEncoder<std::string> {
  public:
-  std::unique_ptr<folly::IOBuf> encode(std::string& msg) override {
-    return IOBuf::copyBuffer(msg);
-  }
+  std::unique_ptr<folly::IOBuf> encode(std::string& msg) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -100,19 +92,10 @@ class StringToByteEncoder : public MessageToByteEncoder<std::string> {
 class ClientIPRoutingDataHandler : public RoutingDataHandler<std::string> {
  public:
   ClientIPRoutingDataHandler(uint64_t connId, Callback* cob)
-      : RoutingDataHandler<std::string>(connId, cob) {}
+      : RoutingDataHandler<std::string>(connId, cob) { __builtin_trap() /* STUB: not implemented */; }
 
   bool parseRoutingData(folly::IOBufQueue& bufQueue, RoutingData& routingData)
-      override {
-    auto transportInfo = getContext()->getPipeline()->getTransportInfo();
-    const auto& clientIP = transportInfo->remoteAddr->getAddressStr();
-    WANGLE_LOG(INFO) << "Using client IP " << clientIP
-                     << " as routing data to hash to a worker thread";
-
-    routingData.routingData = clientIP;
-    routingData.bufQueue.append(bufQueue);
-    return true;
-  }
+      override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class ClientIPRoutingDataHandlerFactory
@@ -120,9 +103,7 @@ class ClientIPRoutingDataHandlerFactory
  public:
   std::shared_ptr<RoutingDataHandler<std::string>> newHandler(
       uint64_t connId,
-      RoutingDataHandler<std::string>::Callback* cob) override {
-    return std::make_shared<ClientIPRoutingDataHandler>(connId, cob);
-  }
+      RoutingDataHandler<std::string>::Callback* cob) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -133,14 +114,7 @@ class SimpleServerPool : public ServerPool<std::string> {
  public:
   Future<DefaultPipeline*> connect(
       BaseClientBootstrap<DefaultPipeline>* client,
-      const std::string& /* routingData */) noexcept override {
-    SocketAddress address;
-    address.setFromLocalPort(FLAGS_upstream_port);
-
-    WANGLE_LOG(INFO) << "Connecting to upstream server " << address
-                     << " for subscribing to broadcast";
-    return client->connect(address);
-  }
+      const std::string& /* routingData */) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -151,25 +125,14 @@ class SimpleBroadcastPipelineFactory
     : public BroadcastPipelineFactory<std::string, std::string> {
  public:
   DefaultPipeline::Ptr newPipeline(
-      std::shared_ptr<AsyncTransport> socket) override {
-    WANGLE_LOG(INFO) << "Creating a new BroadcastPipeline for upstream server";
-
-    auto pipeline = DefaultPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(socket));
-    pipeline->addBack(ByteToStringDecoder());
-    pipeline->addBack(BroadcastHandler<std::string, std::string>());
-    pipeline->finalize();
-    return pipeline;
-  }
+      std::shared_ptr<AsyncTransport> socket) override { __builtin_trap() /* STUB: not implemented */; }
 
   BroadcastHandler<std::string, std::string>* getBroadcastHandler(
-      DefaultPipeline* pipeline) noexcept override {
-    return pipeline->getHandler<BroadcastHandler<std::string, std::string>>();
-  }
+      DefaultPipeline* pipeline) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   void setRoutingData(
       DefaultPipeline* /* pipeline */,
-      const std::string& /* routingData */) noexcept override {}
+      const std::string& /* routingData */) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using SimpleObservingPipeline = ObservingPipeline<std::string>;
@@ -188,59 +151,13 @@ class SimpleObservingPipelineFactory
       std::shared_ptr<SimpleBroadcastPipelineFactory> broadcastPipelineFactory)
       : ObservingPipelineFactory<std::string, std::string>(
             serverPool,
-            broadcastPipelineFactory) {}
+            broadcastPipelineFactory) { __builtin_trap() /* STUB: not implemented */; }
 
   SimpleObservingPipeline::Ptr newPipeline(
       std::shared_ptr<AsyncTransport> socket,
       const std::string& routingData,
       RoutingDataHandler<std::string>*,
-      std::shared_ptr<TransportInfo> transportInfo) override {
-    WANGLE_LOG(INFO) << "Creating a new ObservingPipeline for client "
-                     << *(transportInfo->remoteAddr);
-
-    auto pipeline = SimpleObservingPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(socket));
-    pipeline->addBack(StringToByteEncoder());
-    pipeline->addBack(
-        std::make_shared<ObservingHandler<std::string, std::string>>(
-            routingData, broadcastPool()));
-    pipeline->finalize();
-    return pipeline;
-  }
+      std::shared_ptr<TransportInfo> transportInfo) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  auto serverPool = std::make_shared<SimpleServerPool>();
-
-  // A unique BroadcastPipeline for each upstream server to fan-out the
-  // upstream messages to ObservingPipelines corresponding to each client.
-  auto broadcastPipelineFactory =
-      std::make_shared<SimpleBroadcastPipelineFactory>();
-
-  // A unique ObservingPipeline is created for each client to subscribe
-  // to the broadcast.
-  auto observingPipelineFactory =
-      std::make_shared<SimpleObservingPipelineFactory>(
-          serverPool, broadcastPipelineFactory);
-
-  // RoutingDataHandlerFactory for creating the RoutingDataHandler that sets
-  // client IP as the routing data.
-  auto routingHandlerFactory =
-      std::make_shared<ClientIPRoutingDataHandlerFactory>();
-
-  ServerBootstrap<SimpleObservingPipeline> server;
-
-  // AcceptRoutingPipelineFactory for creating accept pipelines hash the
-  // client connection to a worker thread based on client IP.
-  auto acceptPipelineFactory = std::make_shared<
-      AcceptRoutingPipelineFactory<SimpleObservingPipeline, std::string>>(
-      &server, routingHandlerFactory, observingPipelineFactory);
-
-  server.pipeline(acceptPipelineFactory);
-  server.bind(FLAGS_port);
-  server.waitForStop();
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

@@ -20,31 +20,12 @@
 namespace wangle {
 
 bool TLSPlaintextPeekingCallback::looksLikeTLS(
-    const std::vector<uint8_t>& bytes) {
-  WANGLE_CHECK_GE(bytes.size(), kPeekCount);
-  // TLS starts with
-  // 0: 0x16 - handshake magic
-  // 1: 0x03 - SSL major version
-  // 2: 0x00 to 0x03 - minor version
-  // 3-4: Length
-  // 5: 0x01 - Handshake type (Client Hello)
-  if (bytes[0] != 0x16 || bytes[1] != 0x03 || bytes[5] != 0x01) {
-    return false;
-  }
-  return true;
-}
+    const std::vector<uint8_t>& bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 AcceptorHandshakeHelper::UniquePtr TLSPlaintextPeekingCallback::getHelper(
     const std::vector<uint8_t>& bytes,
     const folly::SocketAddress& /* clientAddr */,
     std::chrono::steady_clock::time_point /* acceptTime */,
-    TransportInfo&) {
-  if (!TLSPlaintextPeekingCallback::looksLikeTLS(bytes)) {
-    return AcceptorHandshakeHelper::UniquePtr(
-        new UnencryptedAcceptorHandshakeHelper());
-  }
-
-  return nullptr;
-}
+    TransportInfo&) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

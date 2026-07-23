@@ -23,70 +23,29 @@ namespace wangle {
 ManagedConnection::ManagedConnection()
     : connectionManager_(nullptr),
       connectionAgeTimeout_{*this},
-      creationTime_{std::chrono::steady_clock::now()} {}
+      creationTime_{std::chrono::steady_clock::now()} { __builtin_trap() /* STUB: not implemented */; }
 
-ManagedConnection::~ManagedConnection() {
-  if (connectionManager_) {
-    connectionManager_->removeConnection(this);
-  }
-  connectionAgeTimeout_.cancelTimeout();
-}
+ManagedConnection::~ManagedConnection() { __builtin_trap() /* STUB: not implemented */; }
 
-void ManagedConnection::resetTimeout() {
-  if (connectionManager_) {
-    // No-op if getDefaultTimeout returns 0
-    connectionManager_->scheduleTimeout(
-        this, connectionManager_->getDefaultTimeout());
-  }
-}
+void ManagedConnection::resetTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
-void ManagedConnection::resetTimeoutTo(std::chrono::milliseconds timeout) {
-  if (connectionManager_) {
-    // Unlitaterlly schedules timeout, even if timeout==0
-    connectionManager_->scheduleTimeoutRaw(this, timeout);
-  }
-}
+void ManagedConnection::resetTimeoutTo(std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 void ManagedConnection::scheduleTimeout(
     folly::HHWheelTimer::Callback* callback,
-    std::chrono::milliseconds timeout) {
-  if (connectionManager_) {
-    connectionManager_->scheduleTimeout(callback, timeout);
-  }
-}
+    std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-void ManagedConnection::reportActivity() {
-  latestActivity_ = std::chrono::steady_clock::now();
-}
+void ManagedConnection::reportActivity() { __builtin_trap() /* STUB: not implemented */; }
 
 folly::Optional<std::chrono::milliseconds>
-ManagedConnection::getLastActivityElapsedTime() const {
-  if (latestActivity_) {
-    return std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::steady_clock::now() - *latestActivity_);
-  } else {
-    return folly::none;
-  }
-}
+ManagedConnection::getLastActivityElapsedTime() const { __builtin_trap() /* STUB: not implemented */; }
 
-void ConnectionAgeTimeout::timeoutExpired() noexcept {
-  connection_.onConnectionAgeTimeout();
-}
+void ConnectionAgeTimeout::timeoutExpired() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void ManagedConnection::onConnectionAgeTimeout() {
-  if (auto connectionManager = getConnectionManager()) {
-    if (connectionManager->getDetachOnConnectionAgeTimeout()) {
-      connectionManager->removeConnection(this);
-    }
-  }
-  closeWhenIdle();
-}
+void ManagedConnection::onConnectionAgeTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
 ////////////////////// Globals /////////////////////
 
-std::ostream& operator<<(std::ostream& os, const ManagedConnection& conn) {
-  conn.describe(os);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const ManagedConnection& conn) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

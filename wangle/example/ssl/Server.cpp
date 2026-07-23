@@ -54,128 +54,20 @@ namespace {
 // back
 class EchoHandler : public HandlerAdapter<std::string> {
  public:
-  void read(Context* ctx, std::string msg) override {
-    std::cout << "handling " << msg << std::endl;
-    write(ctx, msg + "\r\n");
-  }
+  void read(Context* ctx, std::string msg) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // where we define the chain of handlers for each messeage received
 class EchoPipelineFactory : public PipelineFactory<EchoPipeline> {
  public:
-  EchoPipeline::Ptr newPipeline(std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = EchoPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(LineBasedFrameDecoder(8192));
-    pipeline->addBack(StringCodec());
-    pipeline->addBack(EchoHandler());
-    pipeline->finalize();
-    return pipeline;
-  }
+  EchoPipeline::Ptr newPipeline(std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Init the processor callbacks.  It's fine to do this
 // even if nothing is being watched
 void initCredProcessorCallbacks(
     ServerBootstrap<EchoPipeline>& sb,
-    TLSCredProcessor& processor) {
-  // set up ticket seed callback
-  processor.addTicketCallback([&](TLSTicketKeySeeds seeds) {
-    if (FLAGS_enable_share_ssl_ctx) {
-      sb.getSharedSSLContextManager()->updateTLSTicketKeys(seeds);
-    } else {
-      // update
-      sb.forEachWorker([&](Acceptor* acceptor) {
-        if (!acceptor) {
-          // this condition can happen if the processor triggers before the
-          // server is ready / listening
-          return;
-        }
-        auto evb = acceptor->getEventBase();
-        if (!evb) {
-          return;
-        }
-        evb->runInEventBaseThread([acceptor, seeds] {
-          acceptor->setTLSTicketSecrets(
-              seeds.oldSeeds, seeds.currentSeeds, seeds.newSeeds);
-        });
-      });
-    }
-  });
-
-  // Reconfigure SSL when we detect cert or CA changes.
-  processor.addCertCallback([&] {
-    if (FLAGS_enable_share_ssl_ctx) {
-      sb.getSharedSSLContextManager()->reloadSSLContextConfigs();
-    } else {
-      sb.forEachWorker([&](Acceptor* acceptor) {
-        if (!acceptor) {
-          return;
-        }
-        auto evb = acceptor->getEventBase();
-        if (!evb) {
-          return;
-        }
-        evb->runInEventBaseThread(
-            [acceptor] { acceptor->reloadSSLContextConfigs(); });
-      });
-    }
-  });
-}
+    TLSCredProcessor& processor) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  auto cfg = std::make_shared<ServerSocketConfig>();
-  folly::Optional<TLSTicketKeySeeds> seeds;
-
-  ServerBootstrap<EchoPipeline> sb;
-  TLSCredProcessor processor;
-
-  if (!FLAGS_tickets_path.empty()) {
-    seeds = TLSCredProcessor::processTLSTickets(FLAGS_tickets_path);
-    if (seeds) {
-      cfg->initialTicketSeeds = *seeds;
-      // watch for changes
-      processor.setTicketPathToWatch(FLAGS_tickets_path);
-    }
-  }
-
-  if (!FLAGS_cert_path.empty() && !FLAGS_key_path.empty()) {
-    WANGLE_VLOG(0) << "Configuring SSL";
-    SSLContextConfig sslCfg;
-    sslCfg.addCertificate(FLAGS_cert_path, FLAGS_key_path, "");
-    sslCfg.clientCAFiles = std::vector<std::string>{FLAGS_ca_path};
-    sslCfg.isDefault = true;
-    cfg->sslContextConfigs.push_back(sslCfg);
-    // IMPORTANT: when allowing both plaintext and ssl on the same port,
-    // the acceptor requires 9 bytes of data to determine what kind of
-    // connection is coming in.  If the client does not send 9 bytes the
-    // connection will idle out before the EchoCallback receives data.
-    cfg->allowInsecureConnectionsOnSecureServer = true;
-
-    // reload ssl contexts when certs change
-    std::set<std::string> pathsToWatch{FLAGS_cert_path, FLAGS_key_path};
-    if (!FLAGS_ca_path.empty()) {
-      pathsToWatch.insert(FLAGS_ca_path);
-    }
-    processor.setCertPathsToWatch(std::move(pathsToWatch));
-  }
-
-  initCredProcessorCallbacks(sb, processor);
-
-  // workers
-  auto workers =
-      std::make_shared<folly::IOThreadPoolExecutor>(FLAGS_num_workers);
-
-  // create a server
-  sb.acceptorConfig(std::move(cfg));
-  sb.childPipeline(std::make_shared<EchoPipelineFactory>());
-  sb.setUseSharedSSLContextManager(FLAGS_enable_share_ssl_ctx);
-  sb.group(workers);
-
-  sb.bind(FLAGS_port);
-  sb.waitForStop();
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

@@ -25,122 +25,15 @@ using std::chrono::microseconds;
 
 namespace wangle {
 
-bool TransportInfo::initWithSocket(const folly::AsyncSocket* sock) {
-#if defined(__linux__) || defined(__FreeBSD__) || defined(__APPLE__)
-  if (!TransportInfo::readTcpInfo(&tcpinfo, sock)) {
-    tcpinfoErrno = errno;
-    return false;
-  }
-#ifdef __APPLE__
-  rtt = microseconds(tcpinfo.tcpi_srtt * 1000);
-  rtt_var = tcpinfo.tcpi_rttvar * 1000;
-  rto = tcpinfo.tcpi_rto * 1000;
-  rtx_tm = -1;
-  mss = tcpinfo.tcpi_maxseg;
-  cwndBytes = tcpinfo.tcpi_snd_cwnd;
-  if (mss > 0) {
-    cwnd = (cwndBytes + mss - 1) / mss;
-  }
-#else
-  rtt = microseconds(tcpinfo.tcpi_rtt);
-  rtt_var = tcpinfo.tcpi_rttvar;
-  rto = tcpinfo.tcpi_rto;
-#ifdef __FreeBSD__
-  rtx_tm = tcpinfo.__tcpi_retransmits;
-#else
-  rtx_tm = tcpinfo.tcpi_retransmits;
-#endif
-  mss = tcpinfo.tcpi_snd_mss;
-  cwnd = tcpinfo.tcpi_snd_cwnd;
-  cwndBytes = cwnd * mss;
-#endif // __APPLE__
-  ssthresh = tcpinfo.tcpi_snd_ssthresh;
-#if defined(__GLIBC__)
-  rtx = tcpinfo.tcpi_total_retrans;
-#else
-  rtx = -1;
-#endif // __GLIBC__
-  validTcpinfo = true;
-#else
-  (void)sock; // unused
-  tcpinfoErrno = EINVAL;
-  rtt = microseconds(-1);
-  rtt_var = -1;
-  rtx = -1;
-  rtx_tm = -1;
-  rto = -1;
-  cwnd = -1;
-  mss = -1;
-  ssthresh = -1;
-#endif
-  return true;
-}
+bool TransportInfo::initWithSocket(const folly::AsyncSocket* sock) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__linux__) || defined(__FreeBSD__)
-bool TransportInfo::readTcpCongestionControl(const folly::AsyncSocket* sock) {
-  if (!sock) {
-    return false;
-  }
-#ifdef TCP_CONGESTION
-  // TCP_CA_NAME_MAX from <net/tcp.h> (Linux) or <netinet/tcp.h> (FreeBSD)
-  constexpr unsigned int kTcpCaNameMax = 16;
-  std::array<char, kTcpCaNameMax> tcpCongestion{{0}};
-  socklen_t optlen = tcpCongestion.size();
-  if (getsockopt(
-          sock->getNetworkSocket().toFd(),
-          IPPROTO_TCP,
-          TCP_CONGESTION,
-          tcpCongestion.data(),
-          &optlen) < 0) {
-    WANGLE_VLOG(4) << "Error calling getsockopt(): " << folly::errnoStr(errno);
-    return false;
-  }
+bool TransportInfo::readTcpCongestionControl(const folly::AsyncSocket* sock) { __builtin_trap() /* STUB: not implemented */; }
 
-  caAlgo = std::string(tcpCongestion.data());
-  return true;
-#else // TCP_CONGESTION
-  return false;
-#endif // TCP_CONGESTION
-}
-
-bool TransportInfo::readMaxPacingRate(const folly::AsyncSocket* sock) {
-  if (!sock) {
-    return false;
-  }
-#ifdef SO_MAX_PACING_RATE
-  socklen_t optlen = sizeof(maxPacingRate);
-  if (getsockopt(
-          sock->getNetworkSocket().toFd(),
-          SOL_SOCKET,
-          SO_MAX_PACING_RATE,
-          &maxPacingRate,
-          &optlen) < 0) {
-    WANGLE_VLOG(4) << "Error calling getsockopt(): " << folly::errnoStr(errno);
-    return false;
-  }
-  return true;
-#else // SO_MAX_PACING_RATE
-  return false;
-#endif // SO_MAX_PACING_RATE
-}
+bool TransportInfo::readMaxPacingRate(const folly::AsyncSocket* sock) { __builtin_trap() /* STUB: not implemented */; }
 #endif // defined(__linux__) || defined(__FreeBSD__)
 
-int64_t TransportInfo::readRTT(const folly::AsyncSocket* sock) {
-#if defined(__linux__) || defined(__FreeBSD__) || defined(__APPLE__)
-  tcp_info tcpinfo;
-  if (!TransportInfo::readTcpInfo(&tcpinfo, sock)) {
-    return -1;
-  }
-#endif
-#if defined(__linux__) || defined(__FreeBSD__)
-  return tcpinfo.tcpi_rtt;
-#elif defined(__APPLE__)
-  return tcpinfo.tcpi_srtt;
-#else
-  (void)sock; // unused
-  return -1;
-#endif
-}
+int64_t TransportInfo::readRTT(const folly::AsyncSocket* sock) { __builtin_trap() /* STUB: not implemented */; }
 
 #ifdef __APPLE__
 #define TCP_INFO TCP_CONNECTION_INFO
@@ -149,22 +42,7 @@ int64_t TransportInfo::readRTT(const folly::AsyncSocket* sock) {
 #if defined(__linux__) || defined(__FreeBSD__) || defined(__APPLE__)
 bool TransportInfo::readTcpInfo(
     tcp_info* tcpinfo,
-    const folly::AsyncSocket* sock) {
-  socklen_t len = sizeof(tcp_info);
-  if (!sock) {
-    return false;
-  }
-  if (getsockopt(
-          sock->getNetworkSocket().toFd(),
-          IPPROTO_TCP,
-          TCP_INFO,
-          (void*)tcpinfo,
-          &len) < 0) {
-    WANGLE_VLOG(4) << "Error calling getsockopt(): " << folly::errnoStr(errno);
-    return false;
-  }
-  return true;
-}
+    const folly::AsyncSocket* sock) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 } // namespace wangle

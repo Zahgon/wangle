@@ -31,19 +31,11 @@ namespace {
 // if this context is destroyed.
 class PollerContext {
  public:
-  PollerContext() : nextPollerId(1) {
-    scheduler = std::make_shared<folly::FunctionScheduler>();
-    scheduler->setThreadName("file-poller");
-    scheduler->start();
-  }
+  PollerContext() : nextPollerId(1) { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::shared_ptr<folly::FunctionScheduler>& getScheduler() {
-    return scheduler;
-  }
+  const std::shared_ptr<folly::FunctionScheduler>& getScheduler() { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t getNextId() {
-    return nextPollerId++;
-  }
+  uint64_t getNextId() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<folly::FunctionScheduler> scheduler;
@@ -55,120 +47,30 @@ folly::Singleton<PollerContext> contextSingleton([] {
 });
 } // namespace
 
-bool* FilePoller::ThreadProtector::polling() {
-  static thread_local bool sPolling{false};
-  return &sPolling;
-}
+bool* FilePoller::ThreadProtector::polling() { __builtin_trap() /* STUB: not implemented */; }
 
-FilePoller::FilePoller(std::chrono::milliseconds pollInterval) {
-  init(pollInterval);
-}
+FilePoller::FilePoller(std::chrono::milliseconds pollInterval) { __builtin_trap() /* STUB: not implemented */; }
 
-FilePoller::~FilePoller() {
-  stop();
-}
+FilePoller::~FilePoller() { __builtin_trap() /* STUB: not implemented */; }
 
-void FilePoller::init(std::chrono::milliseconds pollInterval) {
-  auto context = contextSingleton.try_get();
-  if (!context) {
-    // Poller context requested after destruction, bail
-    return;
-  }
-  pollerId_ = context->getNextId();
-  scheduler_ = context->getScheduler();
-  scheduler_->addFunction(
-      [this] { this->checkFiles(); },
-      pollInterval,
-      folly::to<std::string>(pollerId_));
-}
+void FilePoller::init(std::chrono::milliseconds pollInterval) { __builtin_trap() /* STUB: not implemented */; }
 
-void FilePoller::stop() {
-  if (scheduler_) {
-    scheduler_->cancelFunctionAndWait(folly::to<std::string>(pollerId_));
-  }
-}
+void FilePoller::stop() { __builtin_trap() /* STUB: not implemented */; }
 
-void FilePoller::checkFiles() noexcept {
-  std::lock_guard<std::mutex> lg(filesMutex_);
-  ThreadProtector tp;
-  for (auto& fData : fileDatum_) {
-    auto modData = getFileModData(fData.first);
-    auto& fileData = fData.second;
-    if (fileData.condition(fileData.modData, modData) && fileData.yCob) {
-      fileData.yCob();
-    } else if (fileData.nCob) {
-      fileData.nCob();
-    }
-    fileData.modData = modData;
-  }
-}
+void FilePoller::checkFiles() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void FilePoller::initFileData(
     const std::string& fName,
-    FileData& fData) noexcept {
-  auto modData = getFileModData(fName);
-  fData.modData.exists = modData.exists;
-  fData.modData.modTime = modData.modTime;
-}
+    FileData& fData) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void FilePoller::addFileToTrack(
     const std::string& fileName,
     Cob yCob,
     Cob nCob,
-    Condition condition) {
-  if (fileName.empty()) {
-    // ignore empty file paths
-    return;
-  }
-  if (ThreadProtector::inPollerThread()) {
-    WANGLE_LOG(ERROR) << "Adding files from a callback is disallowed";
-    return;
-  }
-  std::lock_guard<std::mutex> lg(filesMutex_);
-  fileDatum_[fileName] = FileData(yCob, nCob, condition);
-  initFileData(fileName, fileDatum_[fileName]);
-}
+    Condition condition) { __builtin_trap() /* STUB: not implemented */; }
 
-void FilePoller::removeFileToTrack(const std::string& fileName) {
-  if (fileName.empty()) {
-    // ignore
-    return;
-  }
-  if (ThreadProtector::inPollerThread()) {
-    WANGLE_LOG(ERROR) << "Adding files from a callback is disallowed";
-    return;
-  }
-  std::lock_guard<std::mutex> lg(filesMutex_);
-  fileDatum_.erase(fileName);
-}
+void FilePoller::removeFileToTrack(const std::string& fileName) { __builtin_trap() /* STUB: not implemented */; }
 
 FilePoller::FileModificationData FilePoller::getFileModData(
-    const std::string& path) noexcept {
-  struct stat info;
-  int ret = stat(path.c_str(), &info);
-  if (ret != 0) {
-    return FileModificationData{false, std::chrono::system_clock::time_point()};
-  }
-
-  auto system_time = std::chrono::system_clock::from_time_t(info.st_mtime);
-
-  // On posix systems we can improve granularity by adding in the
-  // nanoseconds portion of the mtime
-#ifndef _WIN32
-  auto& mtim =
-#if defined(__APPLE__) || defined(__FreeBSD__) || \
-    (defined(__NetBSD__) && (__NetBSD_Version__ < 6099000000))
-      info.st_mtimespec
-#else
-      info.st_mtim
-#endif
-      ;
-
-  system_time +=
-      std::chrono::duration_cast<std::chrono::system_clock::duration>(
-          std::chrono::nanoseconds(mtim.tv_nsec));
-#endif
-
-  return FileModificationData{true, system_time};
-}
+    const std::string& path) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace wangle

@@ -44,184 +44,36 @@ FileRegion::FileWriteRequest::FileWriteRequest(
     : WriteRequest(socket, callback),
       readFd_(fd),
       offset_(offset),
-      count_(count) {}
+      count_(count) { __builtin_trap() /* STUB: not implemented */; }
 
-void FileRegion::FileWriteRequest::destroy() {
-  readBase_->runInEventBaseThread([this] { delete this; });
-}
+void FileRegion::FileWriteRequest::destroy() { __builtin_trap() /* STUB: not implemented */; }
 
-AsyncSocket::WriteResult FileRegion::FileWriteRequest::performWrite() {
-  if (!started_) {
-    start();
-    return AsyncSocket::WriteResult(0);
-  }
+AsyncSocket::WriteResult FileRegion::FileWriteRequest::performWrite() { __builtin_trap() /* STUB: not implemented */; }
 
-  int flags = SPLICE_F_NONBLOCK | SPLICE_F_MORE;
-  ssize_t spliced = ::splice(
-      pipe_out_,
-      nullptr,
-      socket_->getNetworkSocket().toFd(),
-      nullptr,
-      bytesInPipe_,
-      flags);
-  if (spliced == -1) {
-    if (errno == EAGAIN) {
-      return AsyncSocket::WriteResult(0);
-    }
-    return AsyncSocket::WriteResult(-1);
-  }
+void FileRegion::FileWriteRequest::consume() { __builtin_trap() /* STUB: not implemented */; }
 
-  bytesInPipe_ -= spliced;
-  bytesWritten(spliced);
-  return AsyncSocket::WriteResult(spliced);
-}
+bool FileRegion::FileWriteRequest::isComplete() { __builtin_trap() /* STUB: not implemented */; }
 
-void FileRegion::FileWriteRequest::consume() {
-  // do nothing
-}
+void FileRegion::FileWriteRequest::messageAvailable(size_t&& count) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool FileRegion::FileWriteRequest::isComplete() {
-  return totalBytesWritten_ == count_;
-}
+void FileRegion::FileWriteRequest::start() { __builtin_trap() /* STUB: not implemented */; }
 
-void FileRegion::FileWriteRequest::messageAvailable(size_t&& count) noexcept {
-  bool shouldWrite = bytesInPipe_ == 0;
-  bytesInPipe_ += count;
-  if (shouldWrite) {
-    socket_->writeRequestReady();
-  }
-}
-
-void FileRegion::FileWriteRequest::start() {
-  started_ = true;
-  readBase_ = readPool.try_get()->getEventBase();
-  readBase_->runInEventBaseThread([this] {
-    auto flags = fcntl(readFd_, F_GETFL);
-    if (flags == -1) {
-      fail(
-          __func__,
-          AsyncSocketException(
-              AsyncSocketException::INTERNAL_ERROR,
-              "fcntl F_GETFL failed",
-              errno));
-      return;
-    }
-
-    flags &= O_ACCMODE;
-    if (flags == O_WRONLY) {
-      fail(
-          __func__,
-          AsyncSocketException(
-              AsyncSocketException::BAD_ARGS, "file not open for reading"));
-      return;
-    }
-
-#if !defined(__GLIBC__)
-    fail(
-        __func__,
-        AsyncSocketException(
-            AsyncSocketException::NOT_SUPPORTED,
-            "writeFile supported only with glibc"));
-    return;
-#else
-    int pipeFds[2] = {0};
-    if (::pipe2(pipeFds, O_NONBLOCK) == -1) {
-      fail(
-          __func__,
-          AsyncSocketException(
-              AsyncSocketException::INTERNAL_ERROR, "pipe2 failed", errno));
-      return;
-    }
-
-    // Max size for unprevileged processes as set in /proc/sys/fs/pipe-max-size
-    // Ignore failures and just roll with it
-    // TODO maybe read max size from /proc?
-    fcntl(pipeFds[0], F_SETPIPE_SZ, 1048576);
-    fcntl(pipeFds[1], F_SETPIPE_SZ, 1048576);
-
-    pipe_out_ = pipeFds[0];
-
-    socket_->getEventBase()->runInEventBaseThreadAndWait(
-        [&] { startConsuming(socket_->getEventBase(), &queue_); });
-    readHandler_ = std::make_unique<FileReadHandler>(this, pipeFds[1], count_);
-#endif
-  });
-}
-
-FileRegion::FileWriteRequest::~FileWriteRequest() {
-  WANGLE_CHECK(readBase_->isInEventBaseThread());
-  socket_->getEventBase()->runInEventBaseThreadAndWait([&] {
-    stopConsuming();
-    if (pipe_out_ > -1) {
-      ::close(pipe_out_);
-    }
-  });
-}
+FileRegion::FileWriteRequest::~FileWriteRequest() { __builtin_trap() /* STUB: not implemented */; }
 
 void FileRegion::FileWriteRequest::fail(
     const char* fn,
-    const AsyncSocketException& ex) {
-  socket_->getEventBase()->runInEventBaseThread(
-      [=, this] { WriteRequest::fail(fn, ex); });
-}
+    const AsyncSocketException& ex) { __builtin_trap() /* STUB: not implemented */; }
 
 FileRegion::FileWriteRequest::FileReadHandler::FileReadHandler(
     FileWriteRequest* req,
     int pipe_in,
     size_t bytesToRead)
-    : req_(req), pipe_in_(pipe_in), bytesToRead_(bytesToRead) {
-  WANGLE_CHECK(req_->readBase_->isInEventBaseThread());
-  initHandler(req_->readBase_, folly::NetworkSocket::fromFd(pipe_in));
-  if (!registerHandler(EventFlags::WRITE | EventFlags::PERSIST)) {
-    req_->fail(
-        __func__,
-        AsyncSocketException(
-            AsyncSocketException::INTERNAL_ERROR, "registerHandler failed"));
-  }
-}
+    : req_(req), pipe_in_(pipe_in), bytesToRead_(bytesToRead) { __builtin_trap() /* STUB: not implemented */; }
 
-FileRegion::FileWriteRequest::FileReadHandler::~FileReadHandler() {
-  WANGLE_CHECK(req_->readBase_->isInEventBaseThread());
-  unregisterHandler();
-  ::close(pipe_in_);
-}
+FileRegion::FileWriteRequest::FileReadHandler::~FileReadHandler() { __builtin_trap() /* STUB: not implemented */; }
 
 void FileRegion::FileWriteRequest::FileReadHandler::handlerReady(
-    uint16_t events) noexcept {
-  WANGLE_CHECK(events & EventHandler::WRITE);
-  if (bytesToRead_ == 0) {
-    unregisterHandler();
-    return;
-  }
-
-  int flags = SPLICE_F_NONBLOCK | SPLICE_F_MORE;
-  ssize_t spliced = ::splice(
-      req_->readFd_, &req_->offset_, pipe_in_, nullptr, bytesToRead_, flags);
-  if (spliced == -1) {
-    if (errno == EAGAIN) {
-      return;
-    } else {
-      req_->fail(
-          __func__,
-          AsyncSocketException(
-              AsyncSocketException::INTERNAL_ERROR, "splice failed", errno));
-      return;
-    }
-  }
-
-  if (spliced > 0) {
-    bytesToRead_ -= spliced;
-    try {
-      req_->queue_.putMessage(static_cast<size_t>(spliced));
-    } catch (...) {
-      req_->fail(
-          __func__,
-          AsyncSocketException(
-              AsyncSocketException::INTERNAL_ERROR, "putMessage failed"));
-      return;
-    }
-  }
-}
+    uint16_t events) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle
 #endif

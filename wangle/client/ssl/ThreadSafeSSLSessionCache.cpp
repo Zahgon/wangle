@@ -22,31 +22,16 @@ namespace wangle {
 
 void ThreadSafeSSLSessionCache::setSSLSession(
     const std::string& identity,
-    folly::ssl::SSLSessionUniquePtr session) noexcept {
-  std::unique_lock lock(mutex_);
-  delegate_->setSSLSession(identity, std::move(session));
-}
+    folly::ssl::SSLSessionUniquePtr session) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 folly::ssl::SSLSessionUniquePtr ThreadSafeSSLSessionCache::getSSLSession(
-    const std::string& identity) const noexcept {
-  std::shared_lock lock(mutex_);
-  return delegate_->getSSLSession(identity);
-}
+    const std::string& identity) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 bool ThreadSafeSSLSessionCache::removeSSLSession(
-    const std::string& identity) noexcept {
-  std::unique_lock lock(mutex_);
-  return delegate_->removeSSLSession(identity);
-}
+    const std::string& identity) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool ThreadSafeSSLSessionCache::supportsPersistence() const noexcept {
-  std::shared_lock lock(mutex_);
-  return delegate_->supportsPersistence();
-}
+bool ThreadSafeSSLSessionCache::supportsPersistence() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-size_t ThreadSafeSSLSessionCache::size() const {
-  std::shared_lock lock(mutex_);
-  return delegate_->size();
-}
+size_t ThreadSafeSSLSessionCache::size() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

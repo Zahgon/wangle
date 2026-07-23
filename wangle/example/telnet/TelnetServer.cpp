@@ -31,49 +31,15 @@ using TelnetPipeline = Pipeline<IOBufQueue&, std::string>;
 
 class TelnetHandler : public HandlerAdapter<std::string> {
  public:
-  void read(Context* ctx, std::string msg) override {
-    if (msg.empty()) {
-      write(ctx, "Please type something.\r\n");
-    } else if (msg == "bye") {
-      write(ctx, "Have a fabulous day!\r\n").thenValue([ctx, this](auto&&) {
-        close(ctx);
-      });
-    } else {
-      write(ctx, "Did you say '" + msg + "'?\r\n");
-    }
-  }
+  void read(Context* ctx, std::string msg) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void transportActive(Context* ctx) override {
-    auto sock = ctx->getTransport();
-    SocketAddress localAddress;
-    sock->getLocalAddress(&localAddress);
-    write(ctx, "Welcome to " + localAddress.describe() + "!\r\n");
-    write(ctx, "Type 'bye' to disconnect.\r\n");
-  }
+  void transportActive(Context* ctx) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class TelnetPipelineFactory : public PipelineFactory<TelnetPipeline> {
  public:
   TelnetPipeline::Ptr newPipeline(
-      std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = TelnetPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(LineBasedFrameDecoder(8192));
-    pipeline->addBack(StringCodec());
-    pipeline->addBack(TelnetHandler());
-    pipeline->finalize();
-
-    return pipeline;
-  }
+      std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  ServerBootstrap<TelnetPipeline> server;
-  server.childPipeline(std::make_shared<TelnetPipelineFactory>());
-  server.bind(FLAGS_port);
-  server.waitForStop();
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

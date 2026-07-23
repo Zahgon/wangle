@@ -21,78 +21,29 @@ using folly::WriteFlags;
 
 namespace wangle {
 
-void PipelineBase::setWriteFlags(WriteFlags flags) {
-  writeFlags_ = flags;
-}
+void PipelineBase::setWriteFlags(WriteFlags flags) { __builtin_trap() /* STUB: not implemented */; }
 
-WriteFlags PipelineBase::getWriteFlags() {
-  return writeFlags_;
-}
+WriteFlags PipelineBase::getWriteFlags() { __builtin_trap() /* STUB: not implemented */; }
 
 void PipelineBase::setReadBufferSettings(
     uint64_t minAvailable,
-    uint64_t allocationSize) {
-  readBufferSettings_ = std::make_pair(minAvailable, allocationSize);
-}
+    uint64_t allocationSize) { __builtin_trap() /* STUB: not implemented */; }
 
-std::pair<uint64_t, uint64_t> PipelineBase::getReadBufferSettings() {
-  return readBufferSettings_;
-}
+std::pair<uint64_t, uint64_t> PipelineBase::getReadBufferSettings() { __builtin_trap() /* STUB: not implemented */; }
 
-void PipelineBase::setTransportInfo(std::shared_ptr<TransportInfo> tInfo) {
-  transportInfo_ = tInfo;
-}
+void PipelineBase::setTransportInfo(std::shared_ptr<TransportInfo> tInfo) { __builtin_trap() /* STUB: not implemented */; }
 
-std::shared_ptr<TransportInfo> PipelineBase::getTransportInfo() {
-  return transportInfo_;
-}
+std::shared_ptr<TransportInfo> PipelineBase::getTransportInfo() { __builtin_trap() /* STUB: not implemented */; }
 
 typename PipelineBase::ContextIterator PipelineBase::removeAt(
-    const typename PipelineBase::ContextIterator& it) {
-  (*it)->detachPipeline();
+    const typename PipelineBase::ContextIterator& it) { __builtin_trap() /* STUB: not implemented */; }
 
-  const auto dir = (*it)->getDirection();
-  if (dir == HandlerDir::BOTH || dir == HandlerDir::IN) {
-    auto it2 = std::find(inCtxs_.begin(), inCtxs_.end(), it->get());
-    WANGLE_CHECK(it2 != inCtxs_.end());
-    inCtxs_.erase(it2);
-  }
+PipelineBase& PipelineBase::removeFront() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (dir == HandlerDir::BOTH || dir == HandlerDir::OUT) {
-    auto it2 = std::find(outCtxs_.begin(), outCtxs_.end(), it->get());
-    WANGLE_CHECK(it2 != outCtxs_.end());
-    outCtxs_.erase(it2);
-  }
+PipelineBase& PipelineBase::removeBack() { __builtin_trap() /* STUB: not implemented */; }
 
-  return ctxs_.erase(it);
-}
+void PipelineBase::detachHandlers() { __builtin_trap() /* STUB: not implemented */; }
 
-PipelineBase& PipelineBase::removeFront() {
-  if (ctxs_.empty()) {
-    throw std::invalid_argument("No handlers in pipeline");
-  }
-  removeAt(ctxs_.begin());
-  return *this;
-}
-
-PipelineBase& PipelineBase::removeBack() {
-  if (ctxs_.empty()) {
-    throw std::invalid_argument("No handlers in pipeline");
-  }
-  removeAt(--ctxs_.end());
-  return *this;
-}
-
-void PipelineBase::detachHandlers() {
-  for (auto& ctx : ctxs_) {
-    if (ctx != owner_) {
-      ctx->detachPipeline();
-    }
-  }
-}
-
-size_t PipelineBase::numHandlers() const {
-  return ctxs_.size();
-}
+size_t PipelineBase::numHandlers() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

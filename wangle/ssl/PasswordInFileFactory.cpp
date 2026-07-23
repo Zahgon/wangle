@@ -18,16 +18,5 @@
 
 namespace wangle {
 std::shared_ptr<folly::PasswordInFile>
-PasswordInFileFactory::getPasswordCollector(const std::string& passwordPath) {
-  // Check if we've got one saved
-  auto it = collectors_.find(passwordPath);
-  if (it != collectors_.end()) {
-    return it->second;
-  }
-
-  // No saved one, make a new one.
-  auto sslPassword = std::make_shared<folly::PasswordInFile>(passwordPath);
-  collectors_[passwordPath] = sslPassword;
-  return sslPassword;
-}
+PasswordInFileFactory::getPasswordCollector(const std::string& passwordPath) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace wangle

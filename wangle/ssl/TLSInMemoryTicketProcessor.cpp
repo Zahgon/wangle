@@ -19,11 +19,7 @@
 #include <wangle/ssl/TLSInMemoryTicketProcessor.h>
 
 namespace {
-std::string generateRandomSeed() {
-  uint8_t seed[32] = {0};
-  folly::Random::secureRandom(seed, sizeof(seed));
-  return wangle::SSLUtil::hexlify(std::string((char*)seed, sizeof(seed)));
-}
+std::string generateRandomSeed() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 namespace wangle {
@@ -32,40 +28,13 @@ TLSInMemoryTicketProcessor::TLSInMemoryTicketProcessor() = default;
 TLSInMemoryTicketProcessor::TLSInMemoryTicketProcessor(
     std::vector<std::function<void(wangle::TLSTicketKeySeeds)>> callbacks,
     std::chrono::milliseconds updateInterval)
-    : updateInterval_(updateInterval), ticketCallbacks_(callbacks) {}
+    : updateInterval_(updateInterval), ticketCallbacks_(callbacks) { __builtin_trap() /* STUB: not implemented */; }
 
-TLSInMemoryTicketProcessor::~TLSInMemoryTicketProcessor() {
-  if (scheduler_) {
-    scheduler_->cancelAllFunctionsAndWait();
-  }
-}
+TLSInMemoryTicketProcessor::~TLSInMemoryTicketProcessor() { __builtin_trap() /* STUB: not implemented */; }
 
-TLSTicketKeySeeds TLSInMemoryTicketProcessor::initInMemoryTicketSeeds() {
-  TLSTicketKeySeeds seedData;
-  seedData.currentSeeds.push_back(generateRandomSeed());
-  seedData.newSeeds.push_back(generateRandomSeed());
-  ticketSeeds_ = seedData;
-  initScheduler();
-  return seedData;
-}
+TLSTicketKeySeeds TLSInMemoryTicketProcessor::initInMemoryTicketSeeds() { __builtin_trap() /* STUB: not implemented */; }
 
-void TLSInMemoryTicketProcessor::initScheduler() {
-  scheduler_ = std::make_unique<folly::FunctionScheduler>();
-  scheduler_->setThreadName("TLSInMemoryTicketProcessor");
-  scheduler_->addFunction(
-      [this] { this->updateTicketSeeds(); },
-      updateInterval_,
-      "TLSInMemoryTicketProcessor",
-      updateInterval_);
-  scheduler_->start();
-}
+void TLSInMemoryTicketProcessor::initScheduler() { __builtin_trap() /* STUB: not implemented */; }
 
-void TLSInMemoryTicketProcessor::updateTicketSeeds() noexcept {
-  TLSTicketKeySeeds updatedSeeds = {
-      ticketSeeds_.currentSeeds, ticketSeeds_.newSeeds, {generateRandomSeed()}};
-  ticketSeeds_ = updatedSeeds;
-  for (auto& callback : ticketCallbacks_) {
-    callback(updatedSeeds);
-  }
-}
+void TLSInMemoryTicketProcessor::updateTicketSeeds() noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace wangle

@@ -20,67 +20,8 @@
 
 namespace wangle {
 
-void ServerWorkerPool::registerEventBase(folly::EventBase& evb) noexcept {
-  std::shared_ptr<Acceptor> worker;
-  try {
-    worker = acceptorFactory_->newAcceptor(&evb);
-  } catch (...) {
-    initException_ = std::current_exception();
-    return;
-  }
-  {
-    std::unique_lock holder(workersMutex_);
-    workers_->emplace_back(&evb, worker);
-  }
+void ServerWorkerPool::registerEventBase(folly::EventBase& evb) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  {
-    auto lockedSockets = sockets_->rlock();
-    for (const auto& socket : *lockedSockets) {
-      socket->getEventBase()->runImmediatelyOrRunInEventBaseThreadAndWait(
-          [this, worker, socket]() {
-            socketFactory_->addAcceptCB(
-                socket, worker.get(), worker->getEventBase());
-          });
-    }
-  }
-}
-
-void ServerWorkerPool::unregisterEventBase(folly::EventBase& evb) noexcept {
-  auto worker = [&]() -> std::shared_ptr<Acceptor> {
-    std::unique_lock holder(workersMutex_);
-    for (auto it = workers_->begin(); it != workers_->end(); ++it) {
-      if (it->first != &evb) {
-        continue;
-      }
-      auto acceptor = std::move(it->second);
-      workers_->erase(it);
-      return acceptor;
-    }
-    // The thread handle may not be present in the map if newAcceptor() throws
-    // an exception. For example, some acceptors require TLS keys / certs to
-    // start and will throw exceptions if those files do not exist.
-    return nullptr;
-  }();
-  if (!worker) {
-    return;
-  }
-
-  {
-    auto lockedSockets = sockets_->rlock();
-    for (auto socket : *lockedSockets) {
-      socket->getEventBase()->runImmediatelyOrRunInEventBaseThreadAndWait(
-          [&]() {
-            socketFactory_->removeAcceptCB(socket, worker.get(), nullptr);
-          });
-    }
-  }
-
-  auto workerEvb = worker->getEventBase();
-  workerEvb->runImmediatelyOrRunInEventBaseThreadAndWait(
-      [w = std::move(worker)]() mutable {
-        w->dropAllConnections();
-        w.reset();
-      });
-}
+void ServerWorkerPool::unregisterEventBase(folly::EventBase& evb) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

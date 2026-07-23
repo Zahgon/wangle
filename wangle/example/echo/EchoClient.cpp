@@ -36,60 +36,15 @@ using EchoPipeline = Pipeline<folly::IOBufQueue&, std::string>;
 // the handler for receiving messages back from the server
 class EchoHandler : public HandlerAdapter<std::string> {
  public:
-  void read(Context*, std::string msg) override {
-    std::cout << "received back: " << msg;
-  }
-  void readException(Context* ctx, exception_wrapper e) override {
-    std::cout << exceptionStr(e) << std::endl;
-    close(ctx);
-  }
-  void readEOF(Context* ctx) override {
-    std::cout << "EOF received :(" << std::endl;
-    close(ctx);
-  }
+  void read(Context*, std::string msg) override { __builtin_trap() /* STUB: not implemented */; }
+  void readException(Context* ctx, exception_wrapper e) override { __builtin_trap() /* STUB: not implemented */; }
+  void readEOF(Context* ctx) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // chains the handlers together to define the response pipeline
 class EchoPipelineFactory : public PipelineFactory<EchoPipeline> {
  public:
-  EchoPipeline::Ptr newPipeline(std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = EchoPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(
-        EventBaseHandler()); // ensure we can write from any thread
-    pipeline->addBack(LineBasedFrameDecoder(8192, false));
-    pipeline->addBack(StringCodec());
-    pipeline->addBack(EchoHandler());
-    pipeline->finalize();
-    return pipeline;
-  }
+  EchoPipeline::Ptr newPipeline(std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  ClientBootstrap<EchoPipeline> client;
-  client.group(std::make_shared<folly::IOThreadPoolExecutor>(1));
-  client.pipelineFactory(std::make_shared<EchoPipelineFactory>());
-  auto pipeline = client.connect(SocketAddress(FLAGS_host, FLAGS_port)).get();
-
-  try {
-    while (true) {
-      std::string line;
-      std::getline(std::cin, line);
-      if (line == "") {
-        break;
-      }
-
-      pipeline->write(line + "\r\n").get();
-      if (line == "bye") {
-        pipeline->close();
-        break;
-      }
-    }
-  } catch (const std::exception& e) {
-    std::cout << exceptionStr(e) << std::endl;
-  }
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

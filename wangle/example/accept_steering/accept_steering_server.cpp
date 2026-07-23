@@ -36,44 +36,25 @@ DEFINE_int32(port, 23, "test server port");
 class NaiveRoutingDataHandler : public RoutingDataHandler<char> {
  public:
   NaiveRoutingDataHandler(uint64_t connId, Callback* cob)
-      : RoutingDataHandler<char>(connId, cob) {}
+      : RoutingDataHandler<char>(connId, cob) { __builtin_trap() /* STUB: not implemented */; }
 
   bool parseRoutingData(folly::IOBufQueue& bufQueue, RoutingData& routingData)
-      override {
-    if (bufQueue.chainLength() == 0) {
-      return false;
-    }
-
-    auto buf = bufQueue.move();
-    buf->coalesce();
-    // Use the first byte for hashing to a worker
-    routingData.routingData = buf->data()[0];
-    routingData.bufQueue.append(std::move(buf));
-    return true;
-  }
+      override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class NaiveRoutingDataHandlerFactory : public RoutingDataHandlerFactory<char> {
  public:
   std::shared_ptr<RoutingDataHandler<char>> newHandler(
       uint64_t connId,
-      RoutingDataHandler<char>::Callback* cob) override {
-    return std::make_shared<NaiveRoutingDataHandler>(connId, cob);
-  }
+      RoutingDataHandler<char>::Callback* cob) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class ThreadPrintingHandler : public BytesToBytesHandler {
  public:
   explicit ThreadPrintingHandler(const char& routingData)
-      : routingData_(routingData) {}
+      : routingData_(routingData) { __builtin_trap() /* STUB: not implemented */; }
 
-  void transportActive(Context* ctx) override {
-    std::stringstream out;
-    out << "You were hashed to thread " << std::this_thread::get_id()
-        << " based on '" << routingData_ << "'" << std::endl;
-    write(ctx, IOBuf::copyBuffer(out.str()));
-    close(ctx);
-  }
+  void transportActive(Context* ctx) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   char routingData_;
@@ -86,35 +67,7 @@ class ServerPipelineFactory
       std::shared_ptr<AsyncTransport> sock,
       const char& routingData,
       RoutingDataHandler<char>*,
-      std::shared_ptr<TransportInfo> transportInfo) override {
-    auto pipeline = DefaultPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(ThreadPrintingHandler(routingData));
-    pipeline->finalize();
-
-    pipeline->setTransportInfo(transportInfo);
-
-    WANGLE_LOG(INFO) << "Created new server pipeline. Local address = "
-                     << *(transportInfo->localAddr)
-                     << ", remote address = " << *(transportInfo->remoteAddr);
-
-    return pipeline;
-  }
+      std::shared_ptr<TransportInfo> transportInfo) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  auto routingHandlerFactory =
-      std::make_shared<NaiveRoutingDataHandlerFactory>();
-  auto childPipelineFactory = std::make_shared<ServerPipelineFactory>();
-
-  ServerBootstrap<DefaultPipeline> server;
-  server.pipeline(
-      std::make_shared<AcceptRoutingPipelineFactory<DefaultPipeline, char>>(
-          &server, routingHandlerFactory, childPipelineFactory));
-  server.bind(FLAGS_port);
-  server.waitForStop();
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

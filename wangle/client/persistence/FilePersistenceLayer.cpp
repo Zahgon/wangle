@@ -25,67 +25,10 @@
 
 namespace wangle {
 
-bool FilePersistenceLayer::persist(const folly::dynamic& dynObj) noexcept {
-  std::string serializedCache;
-  try {
-    folly::json::serialization_opts opts;
-    opts.allow_non_string_keys = true;
-    serializedCache = folly::json::serialize(dynObj, opts);
-  } catch (...) {
-    WANGLE_LOG(ERROR) << "Serializing to JSON failed with error: "
-                      << folly::exceptionStr(folly::current_exception());
-    return false;
-  }
-  bool persisted = false;
-  const auto fd =
-      folly::openNoInt(file_.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
-  if (fd == -1) {
-    return false;
-  }
-  const auto nWritten =
-      folly::writeFull(fd, serializedCache.data(), serializedCache.size());
-  persisted = nWritten >= 0 &&
-      (static_cast<size_t>(nWritten) == serializedCache.size());
-  if (!persisted) {
-    WANGLE_LOG(ERROR) << "Failed to write to " << file_ << ":";
-    if (nWritten == -1) {
-      WANGLE_LOG(ERROR) << "write failed with errno " << errno;
-    }
-  }
-  if (folly::fdatasyncNoInt(fd) != 0) {
-    WANGLE_LOG(ERROR) << "Failed to sync " << file_ << ": errno " << errno;
-    persisted = false;
-  }
-  if (folly::closeNoInt(fd) != 0) {
-    WANGLE_LOG(ERROR) << "Failed to close " << file_ << ": errno " << errno;
-    persisted = false;
-  }
-  return persisted;
-}
+bool FilePersistenceLayer::persist(const folly::dynamic& dynObj) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-folly::Optional<folly::dynamic> FilePersistenceLayer::load() noexcept {
-  std::string serializedCache;
-  // not being able to read the backing storage means we just
-  // start with an empty cache. Failing to deserialize, or write,
-  // is a real error so we report errors there.
-  try {
-    if (!folly::readFile(file_.c_str(), serializedCache)) {
-      return folly::none;
-    }
+folly::Optional<folly::dynamic> FilePersistenceLayer::load() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::json::serialization_opts opts;
-    opts.allow_non_string_keys = true;
-    return folly::parseJson(serializedCache, opts);
-  } catch (...) {
-    WANGLE_LOG(ERROR) << "Deserialization of cache file " << file_ << "failed: "
-                      << folly::exceptionStr(folly::current_exception());
-    return folly::none;
-  }
-}
-
-void FilePersistenceLayer::clear() {
-  // This may fail but it's ok
-  ::unlink(file_.c_str());
-}
+void FilePersistenceLayer::clear() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

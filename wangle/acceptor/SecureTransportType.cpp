@@ -18,14 +18,6 @@
 
 namespace wangle {
 
-std::string getSecureTransportName(const SecureTransportType& type) {
-  switch (type) {
-    case SecureTransportType::TLS:
-      return "TLS";
-    case SecureTransportType::NONE:
-    default:
-      return "";
-  }
-}
+std::string getSecureTransportName(const SecureTransportType& type) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

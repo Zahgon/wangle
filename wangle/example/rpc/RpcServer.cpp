@@ -41,44 +41,13 @@ DEFINE_int32(port, 8080, "test server port");
 
 class RpcService : public Service<Bonk, Xtruct> {
  public:
-  Future<Xtruct> operator()(Bonk request) override {
-    // Oh no, we got Bonked!  Quick, Bonk back
-    printf("Bonk: %s, %i\n", request.message()->c_str(), *request.type());
-
-    /* sleep override: ignore lint
-     * useful for testing dispatcher behavior by hand
-     */
-    // Wait for a bit
-    return futures::sleepUnsafe(std::chrono::seconds(*request.type()))
-        .thenValue([request](auto&&) {
-          Xtruct response;
-          *response.string_thing() = "Stop saying " + *request.message() + "!";
-          *response.i32_thing() = *request.type();
-          return response;
-        });
-  }
+  Future<Xtruct> operator()(Bonk request) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class RpcPipelineFactory : public PipelineFactory<SerializePipeline> {
  public:
   SerializePipeline::Ptr newPipeline(
-      std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = SerializePipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    // ensure we can write from any thread
-    pipeline->addBack(EventBaseHandler());
-    pipeline->addBack(LengthFieldBasedFrameDecoder());
-    pipeline->addBack(LengthFieldPrepender());
-    pipeline->addBack(ServerSerializeHandler());
-    // We could use a serial dispatcher instead easily
-    // pipeline->addBack(SerialServerDispatcher<Bonk>(&service_));
-    // Or a Pipelined Dispatcher
-    // pipeline->addBack(PipelinedServerDispatcher<Bonk>(&service_));
-    pipeline->addBack(MultiplexServerDispatcher<Bonk, Xtruct>(&service_));
-    pipeline->finalize();
-
-    return pipeline;
-  }
+      std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ExecutorFilter<Bonk, Xtruct> service_{
@@ -86,13 +55,4 @@ class RpcPipelineFactory : public PipelineFactory<SerializePipeline> {
       std::make_shared<RpcService>()};
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  ServerBootstrap<SerializePipeline> server;
-  server.childPipeline(std::make_shared<RpcPipelineFactory>());
-  server.bind(FLAGS_port);
-  server.waitForStop();
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

@@ -24,33 +24,6 @@ namespace wangle {
 
 folly::SocketOptionMap filterIPSocketOptions(
     const folly::SocketOptionMap& allOptions,
-    const int addrFamily) {
-  folly::SocketOptionMap opts;
-
-  for (const auto& opt : allOptions) {
-    if (opt.first.level == SOL_SOCKET) {
-      opts[opt.first] = opt.second;
-      continue;
-    }
-
-    if (addrFamily == AF_INET) {
-      if (opt.first.level == IPPROTO_IPV6) {
-        continue;
-      }
-    } else if (addrFamily == AF_INET6) {
-      if (opt.first.level == IPPROTO_IP) {
-        continue;
-      }
-    } else {
-      WANGLE_LOG(FATAL) << "Address family " << addrFamily
-                        << " was not IPv4 or IPv6";
-    }
-
-    // Include all other options
-    opts[opt.first] = opt.second;
-  }
-
-  return opts;
-}
+    const int addrFamily) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

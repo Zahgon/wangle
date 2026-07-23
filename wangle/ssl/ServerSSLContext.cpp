@@ -23,32 +23,13 @@
 namespace wangle {
 
 ServerSSLContext::ServerSSLContext(SSLVersion version)
-    : folly::SSLContext(version) {
-  setSessionCacheContext("ServerSSLContext");
-}
+    : folly::SSLContext(version) { __builtin_trap() /* STUB: not implemented */; }
 
 void ServerSSLContext::setupSessionCache(
     const SSLContextConfig& ctxConfig,
     const SSLCacheOptions& cacheOptions,
     const std::shared_ptr<SSLCacheProvider>& externalCache,
     const std::string& sessionIdContext,
-    SSLStats* stats) {
-  // the internal cache never does what we want (per-thread-per-vip).
-  // Disable it.  SSLSessionCacheManager will set it appropriately.
-  SSL_CTX_set_session_cache_mode(getSSLCtx(), SSL_SESS_CACHE_OFF);
-  SSL_CTX_set_timeout(getSSLCtx(), cacheOptions.sslCacheTimeout.count());
-  if (ctxConfig.sessionCacheEnabled && cacheOptions.maxSSLCacheSize > 0 &&
-      cacheOptions.sslCacheFlushSize > 0) {
-    sessionCacheManager_ = std::make_unique<SSLSessionCacheManager>(
-        cacheOptions.maxSSLCacheSize,
-        cacheOptions.sslCacheFlushSize,
-        this,
-        sessionIdContext,
-        stats,
-        externalCache);
-  } else {
-    sessionCacheManager_.reset();
-  }
-}
+    SSLStats* stats) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace wangle

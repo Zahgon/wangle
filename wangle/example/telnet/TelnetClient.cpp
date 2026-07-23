@@ -35,62 +35,15 @@ using TelnetPipeline = Pipeline<folly::IOBufQueue&, std::string>;
 
 class TelnetHandler : public HandlerAdapter<std::string> {
  public:
-  void read(Context*, std::string msg) override {
-    std::cout << msg;
-  }
-  void readException(Context* ctx, exception_wrapper e) override {
-    std::cout << exceptionStr(e) << std::endl;
-    close(ctx);
-  }
-  void readEOF(Context* ctx) override {
-    std::cout << "EOF received :(" << std::endl;
-    close(ctx);
-  }
+  void read(Context*, std::string msg) override { __builtin_trap() /* STUB: not implemented */; }
+  void readException(Context* ctx, exception_wrapper e) override { __builtin_trap() /* STUB: not implemented */; }
+  void readEOF(Context* ctx) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class TelnetPipelineFactory : public PipelineFactory<TelnetPipeline> {
  public:
   TelnetPipeline::Ptr newPipeline(
-      std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = TelnetPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(
-        EventBaseHandler()); // ensure we can write from any thread
-    pipeline->addBack(LineBasedFrameDecoder(8192, false));
-    pipeline->addBack(StringCodec());
-    pipeline->addBack(TelnetHandler());
-    pipeline->finalize();
-
-    return pipeline;
-  }
+      std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  ClientBootstrap<TelnetPipeline> client;
-  client.group(std::make_shared<folly::IOThreadPoolExecutor>(1));
-  client.pipelineFactory(std::make_shared<TelnetPipelineFactory>());
-  auto pipeline = client.connect(SocketAddress(FLAGS_host, FLAGS_port)).get();
-
-  try {
-    while (true) {
-      std::string line;
-      std::getline(std::cin, line);
-      if (line == "") {
-        break;
-      }
-
-      // Sync write will throw exception if server goes away
-      pipeline->write(line + "\r\n").get();
-      if (line == "bye") {
-        pipeline->close();
-        break;
-      }
-    }
-  } catch (const std::exception& e) {
-    std::cout << exceptionStr(e) << std::endl;
-  }
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

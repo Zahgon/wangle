@@ -30,9 +30,7 @@ static void freeFunc(
     CRYPTO_EX_DATA* /* ad */,
     int /* idx */,
     long /* argl */,
-    void* /* argp */) {
-  delete static_cast<wangle::FizzFallbackState*>(ptr);
-}
+    void* /* argp */) { __builtin_trap() /* STUB: not implemented */; }
 
 static int dupFunc(
     CRYPTO_EX_DATA* to,
@@ -40,43 +38,16 @@ static int dupFunc(
     DupFuncFromDType from_d,
     int idx,
     long /* argl */,
-    void* /* argp */) {
-  void** pdata = (void**)from_d;
-  wangle::FizzFallbackState* prevState = (wangle::FizzFallbackState*)*pdata;
-  if (!prevState) {
-    // no data to copy
-    return 1;
-  }
-  auto newState = std::make_unique<wangle::FizzFallbackState>(*prevState);
-  if (CRYPTO_set_ex_data(to, idx, newState.get()) == 1) {
-    newState.release();
-    return 1;
-  }
-  return 0;
-}
+    void* /* argp */) { __builtin_trap() /* STUB: not implemented */; }
 
-static int index() {
-  static int index =
-      SSL_get_ex_new_index(0, nullptr, nullptr, dupFunc, freeFunc);
-  return index;
-}
+static int index() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 namespace wangle {
 
 void FizzFallbackState::attachToSSL(
     std::unique_ptr<FizzFallbackState> state,
-    SSL* ssl) {
-  if (SSL_set_ex_data(ssl, index(), state.get()) == 1) {
-    state.release();
-  }
-}
+    SSL* ssl) { __builtin_trap() /* STUB: not implemented */; }
 
-FizzFallbackState* FizzFallbackState::tryFromSSL(SSL* ssl) {
-  auto found = SSL_get_ex_data(ssl, index());
-  if (found) {
-    return static_cast<FizzFallbackState*>(found);
-  }
-  return nullptr;
-}
+FizzFallbackState* FizzFallbackState::tryFromSSL(SSL* ssl) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace wangle

@@ -19,43 +19,21 @@
 namespace wangle {
 
 PersistentCacheConfig::Builder&& PersistentCacheConfig::Builder::setCapacity(
-    std::size_t cacheCapacity) && {
-  capacity = cacheCapacity;
-  return std::move(*this);
-}
+    std::size_t cacheCapacity) && { __builtin_trap() /* STUB: not implemented */; }
 
 PersistentCacheConfig::Builder&&
 PersistentCacheConfig::Builder::setSyncInterval(
-    std::chrono::milliseconds interval) && {
-  syncInterval = interval;
-  return std::move(*this);
-}
+    std::chrono::milliseconds interval) && { __builtin_trap() /* STUB: not implemented */; }
 
 PersistentCacheConfig::Builder&& PersistentCacheConfig::Builder::setExecutor(
-    std::shared_ptr<folly::Executor> executorIn) && {
-  executor = std::move(executorIn);
-  return std::move(*this);
-}
+    std::shared_ptr<folly::Executor> executorIn) && { __builtin_trap() /* STUB: not implemented */; }
 
 PersistentCacheConfig::Builder&&
 PersistentCacheConfig::Builder::setInlinePersistenceLoading(
-    bool loadInline) && {
-  inlinePersistenceLoading = loadInline;
-  return std::move(*this);
-}
+    bool loadInline) && { __builtin_trap() /* STUB: not implemented */; }
 
 PersistentCacheConfig::Builder&& PersistentCacheConfig::Builder::setSyncRetries(
-    int retries) && {
-  nSyncRetries = retries;
-  return std::move(*this);
-}
+    int retries) && { __builtin_trap() /* STUB: not implemented */; }
 
-PersistentCacheConfig PersistentCacheConfig::Builder::build() && {
-  return PersistentCacheConfig(
-      capacity.value(),
-      syncInterval,
-      nSyncRetries,
-      std::move(executor),
-      inlinePersistenceLoading);
-}
+PersistentCacheConfig PersistentCacheConfig::Builder::build() && { __builtin_trap() /* STUB: not implemented */; }
 } // namespace wangle

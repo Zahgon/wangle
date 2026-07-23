@@ -32,77 +32,17 @@ using FileServerPipeline = Pipeline<IOBufQueue&, std::string>;
 
 class FileServerHandler : public HandlerAdapter<std::string> {
  public:
-  void read(Context* ctx, std::string filename) override {
-    if (filename == "bye") {
-      close(ctx);
-    }
+  void read(Context* ctx, std::string filename) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int fd = open(filename.c_str(), O_RDONLY);
-    if (fd == -1) {
-      write(
-          ctx, sformat("Error opening {}: {}\r\n", filename, strerror(errno)));
-      return;
-    }
+  void readException(Context* ctx, exception_wrapper ew) override { __builtin_trap() /* STUB: not implemented */; }
 
-    struct stat buf;
-    if (fstat(fd, &buf) == -1) {
-      write(
-          ctx,
-          sformat("Could not stat file {}: {}\r\n", filename, strerror(errno)));
-      return;
-    }
-
-    FileRegion fileRegion(fd, 0, buf.st_size);
-    auto guard = ctx->getPipelineShared();
-    fileRegion.transferTo(ctx->getTransport())
-        .thenError(
-            folly::tag_t<std::exception>{},
-            [this, guard, ctx, filename](const std::exception& e) {
-              write(
-                  ctx,
-                  sformat(
-                      "Error sending file {}: {}\r\n",
-                      filename,
-                      exceptionStr(e)));
-            });
-  }
-
-  void readException(Context* ctx, exception_wrapper ew) override {
-    write(ctx, sformat("Error: {}\r\n", exceptionStr(ew)))
-        .thenValue([this, ctx](auto&&) { close(ctx); });
-  }
-
-  void transportActive(Context* ctx) override {
-    SocketAddress localAddress;
-    ctx->getTransport()->getLocalAddress(&localAddress);
-    write(ctx, "Welcome to " + localAddress.describe() + "!\r\n");
-    write(ctx, "Type the name of a file and it will be streamed to you!\r\n");
-    write(ctx, "Type 'bye' to exit.\r\n");
-  }
+  void transportActive(Context* ctx) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class FileServerPipelineFactory : public PipelineFactory<FileServerPipeline> {
  public:
   FileServerPipeline::Ptr newPipeline(
-      std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = FileServerPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(LineBasedFrameDecoder());
-    pipeline->addBack(StringCodec());
-    pipeline->addBack(FileServerHandler());
-    pipeline->finalize();
-
-    return pipeline;
-  }
+      std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  ServerBootstrap<FileServerPipeline> server;
-  server.childPipeline(std::make_shared<FileServerPipelineFactory>());
-  server.bind(FLAGS_port);
-  server.waitForStop();
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

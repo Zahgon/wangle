@@ -33,33 +33,13 @@ using EchoPipeline = Pipeline<IOBufQueue&, std::string>;
 // back
 class EchoHandler : public HandlerAdapter<std::string> {
  public:
-  void read(Context* ctx, std::string msg) override {
-    std::cout << "handling " << msg << std::endl;
-    write(ctx, msg + "\r\n");
-  }
+  void read(Context* ctx, std::string msg) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // where we define the chain of handlers for each messeage received
 class EchoPipelineFactory : public PipelineFactory<EchoPipeline> {
  public:
-  EchoPipeline::Ptr newPipeline(std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = EchoPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(LineBasedFrameDecoder(8192));
-    pipeline->addBack(StringCodec());
-    pipeline->addBack(EchoHandler());
-    pipeline->finalize();
-    return pipeline;
-  }
+  EchoPipeline::Ptr newPipeline(std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  ServerBootstrap<EchoPipeline> server;
-  server.childPipeline(std::make_shared<EchoPipelineFactory>());
-  server.bind(FLAGS_port);
-  server.waitForStop();
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

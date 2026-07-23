@@ -32,21 +32,13 @@ DEFINE_int32(remote_port, 23, "remote port");
 class ProxyBackendHandler : public InboundBytesToBytesHandler {
  public:
   explicit ProxyBackendHandler(DefaultPipeline* frontendPipeline)
-      : frontendPipeline_(frontendPipeline) {}
+      : frontendPipeline_(frontendPipeline) { __builtin_trap() /* STUB: not implemented */; }
 
-  void read(Context*, IOBufQueue& q) override {
-    frontendPipeline_->write(q.move());
-  }
+  void read(Context*, IOBufQueue& q) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void readEOF(Context*) override {
-    WANGLE_LOG(INFO) << "Connection closed by remote host";
-    frontendPipeline_->close();
-  }
+  void readEOF(Context*) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void readException(Context*, exception_wrapper e) override {
-    WANGLE_LOG(ERROR) << "Remote error: " << exceptionStr(e);
-    frontendPipeline_->close();
-  }
+  void readException(Context*, exception_wrapper e) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   DefaultPipeline* frontendPipeline_;
@@ -55,17 +47,10 @@ class ProxyBackendHandler : public InboundBytesToBytesHandler {
 class ProxyBackendPipelineFactory : public PipelineFactory<DefaultPipeline> {
  public:
   explicit ProxyBackendPipelineFactory(DefaultPipeline* frontendPipeline)
-      : frontendPipeline_(frontendPipeline) {}
+      : frontendPipeline_(frontendPipeline) { __builtin_trap() /* STUB: not implemented */; }
 
   DefaultPipeline::Ptr newPipeline(
-      std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = DefaultPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(ProxyBackendHandler(frontendPipeline_));
-    pipeline->finalize();
-
-    return pipeline;
-  }
+      std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   DefaultPipeline* frontendPipeline_;
@@ -74,60 +59,15 @@ class ProxyBackendPipelineFactory : public PipelineFactory<DefaultPipeline> {
 class ProxyFrontendHandler : public BytesToBytesHandler {
  public:
   explicit ProxyFrontendHandler(SocketAddress remoteAddress)
-      : remoteAddress_(remoteAddress) {}
+      : remoteAddress_(remoteAddress) { __builtin_trap() /* STUB: not implemented */; }
 
-  void read(Context*, IOBufQueue& q) override {
-    buffer_.append(q);
-    if (!backendPipeline_) {
-      return;
-    }
+  void read(Context*, IOBufQueue& q) override { __builtin_trap() /* STUB: not implemented */; }
 
-    backendPipeline_->write(buffer_.move());
-  }
+  void readEOF(Context* ctx) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void readEOF(Context* ctx) override {
-    WANGLE_LOG(INFO) << "Connection closed by local host";
-    if (!backendPipeline_) {
-      return;
-    }
-    backendPipeline_->close().thenValue(
-        [this, ctx](auto&&) { this->close(ctx); });
-  }
+  void readException(Context* ctx, exception_wrapper e) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void readException(Context* ctx, exception_wrapper e) override {
-    WANGLE_LOG(ERROR) << "Local error: " << exceptionStr(e);
-    if (!backendPipeline_) {
-      return;
-    }
-    backendPipeline_->close().thenValue(
-        [this, ctx](auto&&) { this->close(ctx); });
-  }
-
-  void transportActive(Context* ctx) override {
-    if (backendPipeline_) {
-      // Already connected
-      return;
-    }
-
-    // Pause reading from the socket until remote connection succeeds
-    auto frontendPipeline = dynamic_cast<DefaultPipeline*>(ctx->getPipeline());
-    frontendPipeline->transportInactive();
-
-    client_.pipelineFactory(
-        std::make_shared<ProxyBackendPipelineFactory>(frontendPipeline));
-    client_.connect(remoteAddress_)
-        .thenValue([this, frontendPipeline](DefaultPipeline* pipeline) {
-          backendPipeline_ = pipeline;
-          // Resume read
-          frontendPipeline->transportActive();
-        })
-        .thenError(
-            folly::tag_t<std::exception>{},
-            [this, ctx](const std::exception& e) {
-              WANGLE_LOG(ERROR) << "Connect error: " << exceptionStr(e);
-              this->close(ctx);
-            });
-  }
+  void transportActive(Context* ctx) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   SocketAddress remoteAddress_;
@@ -139,31 +79,13 @@ class ProxyFrontendHandler : public BytesToBytesHandler {
 class ProxyFrontendPipelineFactory : public PipelineFactory<DefaultPipeline> {
  public:
   explicit ProxyFrontendPipelineFactory(SocketAddress remoteAddress)
-      : remoteAddress_(remoteAddress) {}
+      : remoteAddress_(remoteAddress) { __builtin_trap() /* STUB: not implemented */; }
 
   DefaultPipeline::Ptr newPipeline(
-      std::shared_ptr<AsyncTransport> sock) override {
-    auto pipeline = DefaultPipeline::create();
-    pipeline->addBack(AsyncSocketHandler(sock));
-    pipeline->addBack(std::make_shared<ProxyFrontendHandler>(remoteAddress_));
-    pipeline->finalize();
-
-    return pipeline;
-  }
+      std::shared_ptr<AsyncTransport> sock) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   SocketAddress remoteAddress_;
 };
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-
-  ServerBootstrap<DefaultPipeline> server;
-  server.childPipeline(
-      std::make_shared<ProxyFrontendPipelineFactory>(
-          SocketAddress(FLAGS_remote_host, FLAGS_remote_port)));
-  server.bind(FLAGS_port);
-  server.waitForStop();
-
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }
